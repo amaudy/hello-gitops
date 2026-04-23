@@ -24,15 +24,28 @@
       font-size: 2.2rem; font-weight: 600; margin: 0;
       letter-spacing: -0.02em;
     }
-    .timestamp {
+    .timestamps {
       font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
-      font-size: 4.2rem; font-weight: 500;
-      color: var(--accent);
-      letter-spacing: -0.02em;
-      padding: 1.5rem 2.5rem;
+      padding: 1.2rem 2rem;
       border: 1px solid #2a2f3a;
       border-radius: 12px;
       background: linear-gradient(180deg, #151922 0%, #10131a 100%);
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 0.4rem 1.6rem;
+      align-items: baseline;
+    }
+    .city {
+      color: var(--muted);
+      font-size: 1.1rem;
+      text-align: right;
+      letter-spacing: 0.02em;
+    }
+    .time {
+      color: var(--accent);
+      font-size: 2.4rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
     }
     .meta {
       color: var(--muted); font-size: 0.95rem;
@@ -43,8 +56,33 @@
   <div class="wrap">
     <h1>hello-gitops</h1>
     <p>Deployed via Argo CD + Kargo</p>
-    <div class="timestamp" id="ts">2026-04-24 02:28 ICT</div>
+    <div class="timestamps" data-deploy-utc="2026-04-23T23:52:00Z">
+      <span class="city">Bangkok</span>   <span class="time" data-tz="Asia/Bangkok">—</span>
+      <span class="city">Singapore</span> <span class="time" data-tz="Asia/Singapore">—</span>
+      <span class="city">Sydney</span>    <span class="time" data-tz="Australia/Sydney">—</span>
+    </div>
     <div class="meta">nginx · served by Kubernetes</div>
   </div>
+  <script>
+    (function () {
+      var box = document.querySelector('.timestamps');
+      var iso = box && box.getAttribute('data-deploy-utc');
+      if (!iso) return;
+      var d = new Date(iso);
+      box.querySelectorAll('.time').forEach(function (el) {
+        var tz = el.getAttribute('data-tz');
+        var fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: tz,
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hour12: false,
+          timeZoneName: 'short',
+        });
+        var parts = fmt.formatToParts(d).reduce(function (a, p) { a[p.type] = p.value; return a; }, {});
+        el.textContent = parts.year + '-' + parts.month + '-' + parts.day +
+                         ' ' + parts.hour + ':' + parts.minute +
+                         ' ' + parts.timeZoneName;
+      });
+    })();
+  </script>
 </body>
 </html>
